@@ -1,1 +1,37 @@
 
+<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" style="background:#0B132B; border-radius:4px; width:100%; max-width:300px; margin-bottom:10px; box-shadow: 0 10px 25px rgba(0,0,0,0.6);">
+  
+  <!-- DEEP RECESSED PANEL BACKGROUND -->
+  <defs>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+     <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+        <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#1C2541" stroke-width="0.5"/>
+      </pattern>
+  </defs>
+
+  <rect x="15" y="15" width="270" height="90" rx="6" fill="#080C18"/>
+  <rect x="15" y="15" width="270" height="90" rx="6" fill="url(#grid)" opacity="0.5"/>
+
+  <!-- INDUSTRIAL FRAME/BEZEL -->
+  <rect x="25" y="25" width="250" height="70" rx="3" fill="none" stroke="#1F2937" stroke-width="2"/>
+  
+  <!-- FAUX SCREW HEADS (INDUSTRIAL DETAIL) -->
+  <circle cx="32" cy="32" r="2" fill="#334155"/>
+  <circle cx="268" cy="32" r="2" fill="#334155"/>
+  <circle cx="32" cy="88" r="2" fill="#334155"/>
+  <circle cx="268" cy="88" r="2" fill="#334155"/>
+
+  <!-- THE TERMINAL STAMP (REFINED) -->
+  <text x="45" y="70" fill="#FF5722" font-family="monospace" font-size="22" font-weight="bold" filter="url(#glow)">&gt;_</text>
+  <text x="85" y="70" fill="#F8FAFC" font-family="monospace" font-size="20" font-weight="bold" letter-spacing="1">FBALEAKS</text>
+  
+  <!-- KINETIC STATUS INDICATOR (PULSING EFFECT) -->
+  <circle cx="250" cy="70" r="5" fill="#10B981" filter="url(#glow)"/>
+  <circle cx="250" cy="70" r="8" fill="none" stroke="#10B981" stroke-width="1" opacity="0.4"/>
+</svg>
