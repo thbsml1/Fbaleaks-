@@ -1,0 +1,828 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>fbaleaks — Margin Audit & Rebuttal Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root{
+    --navy:#1B2130;
+    --navy-2:#262E42;
+    --kraft:#C7A467;
+    --kraft-dim:#8B7443;
+    --stamp-red:#A9382F;
+    --stamp-green:#3F7358;
+    --stamp-amber:#C08A2E;
+    --paper:#EFE6D3;
+    --paper-dim:#B9AF98;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--navy);
+    color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;
+    min-height:100vh;
+  }
+  a{color:var(--kraft);}
+  header{
+    padding:32px 20px 22px;
+    border-bottom:1px solid rgba(199,164,103,0.25);
+    text-align:center;
+  }
+  .kicker{
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--kraft-dim);
+    margin:0 0 8px;
+  }
+  .wordmark{
+    font-family:'Roboto Slab',serif;
+    font-weight:700;
+    font-size:2rem;
+    letter-spacing:0.01em;
+    color:var(--paper);
+    margin:0;
+  }
+  .wordmark span{color:var(--kraft);}
+  .tagline{
+    font-size:0.9rem;
+    color:var(--paper-dim);
+    max-width:52ch;
+    margin:12px auto 0;
+    line-height:1.55;
+  }
+  .live-pill{
+    display:inline-block;
+    margin-top:16px;
+    border:2px solid var(--stamp-green);
+    color:var(--stamp-green);
+    font-family:'Roboto Slab',serif;
+    font-weight:700;
+    font-size:0.7rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:5px 12px;
+    border-radius:4px;
+    transform:rotate(-3deg);
+    background:rgba(63,115,88,0.08);
+  }
+  main{
+    max-width:820px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  .panel{
+    background:var(--navy-2);
+    border:1px solid rgba(199,164,103,0.2);
+    border-radius:5px;
+    padding:24px;
+    margin-bottom:24px;
+  }
+  .panel h2{
+    font-family:'Roboto Slab',serif;
+    font-size:1.02rem;
+    letter-spacing:0.03em;
+    color:var(--kraft);
+    margin:0 0 6px;
+  }
+  .panel .desc{
+    font-size:0.85rem;
+    color:var(--paper-dim);
+    line-height:1.5;
+    margin:0 0 20px;
+    padding-bottom:16px;
+    border-bottom:1px dashed rgba(199,164,103,0.25);
+  }
+  label{
+    display:block;
+    font-size:0.72rem;
+    color:var(--paper-dim);
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    margin:14px 0 6px;
+  }
+  label:first-of-type{margin-top:0;}
+  input[type=text],input[type=number],input[type=file],select,textarea{
+    width:100%;
+    background:var(--navy);
+    border:1px solid rgba(199,164,103,0.35);
+    border-radius:3px;
+    color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.88rem;
+    padding:10px 12px;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:2px solid var(--kraft);
+    outline-offset:1px;
+  }
+  textarea{resize:vertical;min-height:70px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  @media(max-width:560px){.grid3{grid-template-columns:1fr;}}
+  fieldset{
+    border:1px solid rgba(199,164,103,0.25);
+    border-radius:3px;
+    padding:12px 14px;
+    margin:16px 0 0;
+  }
+  fieldset legend{
+    font-size:0.72rem;
+    color:var(--paper-dim);
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:0 6px;
+  }
+  .check-row{display:flex;align-items:center;gap:8px;font-size:0.85rem;padding:4px 0;}
+  .check-row input{width:16px;height:16px;accent-color:var(--kraft);}
+  button{
+    font-family:'IBM Plex Mono',monospace;
+    cursor:pointer;
+  }
+  .btn-primary{
+    width:100%;
+    margin-top:20px;
+    background:var(--kraft);
+    color:var(--navy);
+    border:none;
+    border-radius:3px;
+    padding:13px;
+    font-weight:600;
+    font-size:0.88rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  .btn-primary:hover{background:#d8b98a;}
+  .btn-primary:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--kraft);
+    color:var(--kraft);
+    border-radius:3px;
+    padding:9px 14px;
+    font-size:0.8rem;
+    letter-spacing:0.03em;
+  }
+  .btn-ghost:hover{background:rgba(199,164,103,0.1);}
+  .btn-ghost:disabled{opacity:0.4;cursor:not-allowed;}
+  .note{
+    font-size:0.72rem;
+    color:var(--paper-dim);
+    margin-top:14px;
+    line-height:1.5;
+    border-top:1px dashed rgba(199,164,103,0.25);
+    padding-top:12px;
+  }
+  .mapping-box{display:none;margin-top:18px;}
+  .mapping-box.show{display:block;}
+  .error-msg{
+    color:var(--stamp-red);
+    font-size:0.8rem;
+    margin-top:10px;
+    display:none;
+  }
+  .error-msg.show{display:block;}
+
+  .summary-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .summary-stat{
+    flex:1;
+    min-width:100px;
+    background:var(--navy);
+    border:1px solid rgba(199,164,103,0.2);
+    border-radius:4px;
+    padding:12px;
+    text-align:center;
+  }
+  .summary-stat .num{font-family:'Roboto Slab',serif;font-size:1.4rem;font-weight:700;}
+  .summary-stat .lbl{font-size:0.65rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--paper-dim);margin-top:2px;}
+  .summary-stat.keep .num{color:var(--stamp-green);}
+  .summary-stat.reprice .num{color:var(--stamp-amber);}
+  .summary-stat.kill .num{color:var(--stamp-red);}
+
+  .results-wrap{overflow-x:auto;margin-top:18px;border-radius:4px;}
+  table{width:100%;border-collapse:collapse;font-size:0.78rem;background:var(--paper);color:#2a2620;}
+  th,td{padding:8px 10px;text-align:left;white-space:nowrap;}
+  th{background:#dccfae;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.04em;}
+  tr:nth-child(even){background:#e6ddc6;}
+  .chip{
+    display:inline-block;
+    font-family:'Roboto Slab',serif;
+    font-weight:700;
+    font-size:0.62rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:3px 8px;
+    border-radius:3px;
+    border:1.5px solid;
+    transform:rotate(-2deg);
+  }
+  .chip.keep{color:var(--stamp-green);border-color:var(--stamp-green);background:rgba(63,115,88,0.08);}
+  .chip.reprice{color:var(--stamp-amber);border-color:var(--stamp-amber);background:rgba(192,138,46,0.08);}
+  .chip.kill{color:var(--stamp-red);border-color:var(--stamp-red);background:rgba(169,56,47,0.08);}
+  .chip.incomplete{color:#6b6455;border-color:#9c927c;background:rgba(0,0,0,0.03);}
+
+  .stamp{
+    position:absolute;
+    top:14px;
+    right:14px;
+    border:3px solid var(--stamp-red);
+    color:var(--stamp-red);
+    font-family:'Roboto Slab',serif;
+    font-weight:700;
+    font-size:0.7rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:6px 10px;
+    border-radius:4px;
+    transform:rotate(-8deg);
+    opacity:0;
+    transition:opacity 0.25s ease;
+    pointer-events:none;
+    background:rgba(169,56,47,0.06);
+  }
+  .stamp.show{opacity:1;}
+  @media (prefers-reduced-motion: reduce){.stamp{transition:none;}}
+  .output-wrap{position:relative;}
+  .letter{
+    background:var(--paper);
+    color:#2a2620;
+    border-radius:3px;
+    padding:18px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.82rem;
+    line-height:1.6;
+    white-space:pre-wrap;
+    min-height:220px;
+    max-height:480px;
+    overflow-y:auto;
+  }
+  .letter.empty{
+    color:#6b6455;
+    font-style:italic;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+
+  .price-card{text-align:center;}
+  .price-tag{font-family:'Roboto Slab',serif;font-size:2.1rem;font-weight:700;color:var(--paper);margin:14px 0 4px;}
+  .price-tag .unit{font-size:0.9rem;font-weight:400;color:var(--paper-dim);}
+  .price-note{font-size:0.8rem;color:var(--paper-dim);margin-bottom:18px;}
+  .btn-access{
+    display:inline-block;
+    background:var(--kraft);
+    color:var(--navy);
+    font-weight:600;
+    text-decoration:none;
+    padding:13px 28px;
+    border-radius:3px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    font-size:0.85rem;
+  }
+  .btn-access:hover{background:#d8b98a;}
+
+  footer{
+    text-align:center;
+    font-size:0.72rem;
+    color:var(--paper-dim);
+    padding:20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="kicker">fbaleaks &middot; margin audit &amp; recovery toolkit</p>
+  <h1 class="wordmark">fba<span>leaks</span></h1>
+  <p class="tagline">The margin-audit and claim rebuttal stack for wholesale FBA sellers. Everything runs in your browser — your data never leaves your device.</p>
+  <div class="live-pill">v1 &middot; Live</div>
+</header>
+
+<main>
+
+  <!-- MODULE 1: TRIAGE -->
+  <section class="panel">
+    <h2>01. Keep / Reprice / Kill Triage</h2>
+    <p class="desc">Upload your inventory CSV — Amazon export or your own tracking sheet, as long as it has a cost column — and this will sort every SKU into Keep, Reprice, or Kill based on real margin.</p>
+
+    <label for="csvFile">Upload CSV</label>
+    <input type="file" id="csvFile" accept=".csv">
+    <p class="error-msg" id="parseError">Couldn't read that file — make sure it's a CSV with a header row.</p>
+
+    <div class="mapping-box" id="mappingBox">
+      <label for="colSku">SKU / ASIN column</label>
+      <select id="colSku"></select>
+
+      <div class="grid2">
+        <div>
+          <label for="colPrice">Sale price column</label>
+          <select id="colPrice"></select>
+        </div>
+        <div>
+          <label for="colCost">Cost column</label>
+          <select id="colCost"></select>
+        </div>
+      </div>
+
+      <label for="colUnits">Units sold column (optional)</label>
+      <select id="colUnits"></select>
+
+      <label for="feeMode">Amazon fees</label>
+      <select id="feeMode">
+        <option value="estimate">Estimate as % of sale price</option>
+        <option value="column">Use a column from my file</option>
+      </select>
+
+      <div id="feePctWrap">
+        <label for="feePct">Estimated fees (%)</label>
+        <input type="number" id="feePct" value="30" min="0" max="90">
+      </div>
+      <div id="feeColWrap" style="display:none;">
+        <label for="colFees">Fees column</label>
+        <select id="colFees"></select>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="minRoi">Minimum ROI (%)</label>
+          <input type="number" id="minRoi" value="25" min="0">
+        </div>
+        <div>
+          <label for="minProfit">Minimum profit ($)</label>
+          <input type="number" id="minProfit" value="3" min="0" step="0.01">
+        </div>
+      </div>
+
+      <button class="btn-primary" id="runAuditBtn">Run audit</button>
+    </div>
+
+    <div id="resultsBlock" style="display:none;">
+      <div class="summary-row">
+        <div class="summary-stat keep"><div class="num" id="statKeep">0</div><div class="lbl">Keep</div></div>
+        <div class="summary-stat reprice"><div class="num" id="statReprice">0</div><div class="lbl">Reprice</div></div>
+        <div class="summary-stat kill"><div class="num" id="statKill">0</div><div class="lbl">Kill</div></div>
+        <div class="summary-stat"><div class="num" id="statIncomplete">0</div><div class="lbl">Needs cost data</div></div>
+      </div>
+      <div class="results-wrap">
+        <table id="resultsTable">
+          <thead>
+            <tr><th>SKU</th><th>Price</th><th>Cost</th><th>Fees</th><th>Profit</th><th>ROI</th><th>Status</th></tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+      <button class="btn-ghost" id="downloadBtn" style="margin-top:14px;">Download results CSV</button>
+    </div>
+
+    <p class="note">Rows missing a valid price or cost are marked "Needs cost data" rather than guessed — check those manually. Fee estimates are approximate; use a fees column if you have exact figures.</p>
+  </section>
+
+  <!-- MODULE 2: REBUTTAL GENERATOR -->
+  <section class="panel">
+    <h2>02. Claim Rebuttal Generator</h2>
+    <p class="desc">Turn an Amazon reimbursement denial into a structured appeal, ready to paste into your Seller Central case log.</p>
+
+    <label for="claimType">Claim type</label>
+    <select id="claimType">
+      <option value="lost_fc">Lost inventory — fulfillment center</option>
+      <option value="damaged_fc">Damaged inventory — fulfillment center</option>
+      <option value="lost_inbound">Lost inbound shipment</option>
+      <option value="return_missing">Customer return not received/restocked</option>
+      <option value="destroyed">Destroyed without consent</option>
+      <option value="fee_overcharge">FBA fee overcharge (weight/dimension)</option>
+    </select>
+
+    <label for="denialReason">Amazon's stated denial reason</label>
+    <select id="denialReason">
+      <option value="no_discrepancy">Discrepancy resolved / none found</option>
+      <option value="insufficient_evidence">Insufficient evidence provided</option>
+      <option value="already_reimbursed">Reimbursement already issued</option>
+      <option value="outside_window">Outside eligibility window</option>
+      <option value="not_eligible">Not eligible per policy</option>
+      <option value="other">Other (describe below)</option>
+    </select>
+
+    <div class="grid2">
+      <div>
+        <label for="sku2">SKU / ASIN</label>
+        <input type="text" id="sku2" placeholder="e.g. B0XXXXXXX">
+      </div>
+      <div>
+        <label for="caseId">Case / Claim ID</label>
+        <input type="text" id="caseId" placeholder="optional">
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label for="units2">Units affected</label>
+        <input type="number" id="units2" min="0" placeholder="0">
+      </div>
+      <div>
+        <label for="amount2">Amount claimed ($)</label>
+        <input type="number" id="amount2" min="0" step="0.01" placeholder="0.00">
+      </div>
+    </div>
+
+    <label for="lossDate">Date of loss / discrepancy</label>
+    <input type="date" id="lossDate">
+
+    <fieldset>
+      <legend>Evidence you have on hand</legend>
+      <div class="check-row"><input type="checkbox" id="ev1"><label style="all:unset;cursor:pointer" for="ev1">Reimbursements report</label></div>
+      <div class="check-row"><input type="checkbox" id="ev2"><label style="all:unset;cursor:pointer" for="ev2">Inventory Adjustment report</label></div>
+      <div class="check-row"><input type="checkbox" id="ev3"><label style="all:unset;cursor:pointer" for="ev3">Carrier / shipment tracking</label></div>
+      <div class="check-row"><input type="checkbox" id="ev4"><label style="all:unset;cursor:pointer" for="ev4">Photos of damage</label></div>
+      <div class="check-row"><input type="checkbox" id="ev5"><label style="all:unset;cursor:pointer" for="ev5">Prior case log correspondence</label></div>
+      <div class="check-row"><input type="checkbox" id="ev6"><label style="all:unset;cursor:pointer" for="ev6">Independent product weight/dimension check</label></div>
+    </fieldset>
+
+    <label for="context">Additional context (optional)</label>
+    <textarea id="context" placeholder="Anything specific to this case worth adding..."></textarea>
+
+    <button class="btn-primary" id="genBtn">Draft rebuttal</button>
+
+    <div class="output-wrap" style="margin-top:20px;">
+      <div class="stamp" id="stamp">Rebuttal drafted</div>
+      <div class="letter empty" id="letterOut">Fill in the case details and draft a rebuttal to see it here.</div>
+      <button class="btn-ghost" id="copyBtn" style="margin-top:12px;" disabled>Copy to clipboard</button>
+    </div>
+    <p class="note">This is a starting draft, not legal advice. Swap in your actual report screenshots and figures, and double-check current Amazon FBA reimbursement policy before submitting.</p>
+  </section>
+
+  <!-- MODULE 2.5: QUICK CHECK -->
+<section id="quick-check">
+<style>
+#quick-check{max-width:560px;margin:60px auto;padding:0 16px;font-family:'Courier New', ui-monospace, monospace;color:var(--paper,#EFE6D3);}
+#quick-check .qc-eyebrow{color:var(--kraft,#C7A467);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px;}
+#quick-check h2{font-size:26px;margin:0 0 6px;}
+#quick-check .qc-sub{color:var(--paper-dim,#B9AF98);font-size:14px;line-height:1.5;margin:0 0 22px;}
+#quick-check .qc-panel{background:var(--navy2,#262E42);border:1px solid rgba(199,164,103,0.25);border-radius:6px;padding:18px;}
+#quick-check .qc-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:10px;align-items:center;}
+#quick-check .qc-row input{width:100%;background:var(--navy,#1B2130);border:1px solid rgba(185,175,152,0.3);color:var(--paper,#EFE6D3);padding:9px 8px;border-radius:4px;font-family:inherit;font-size:13px;}
+#quick-check .qc-labels{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;font-size:10px;color:var(--paper-dim,#B9AF98);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+#quick-check .qc-verdict-slot{min-width:74px;text-align:center;font-size:10px;}
+#quick-check .qc-fee-row{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(185,175,152,0.25);font-size:13px;color:var(--paper-dim,#B9AF98);}
+#quick-check .qc-fee-row input{width:64px;background:var(--navy,#1B2130);border:1px solid rgba(185,175,152,0.3);color:var(--paper,#EFE6D3);padding:7px;border-radius:4px;font-family:inherit;text-align:center;}
+#quick-check .qc-addrow{background:none;border:1px dashed rgba(199,164,103,0.4);color:var(--kraft,#C7A467);padding:7px 12px;border-radius:4px;font-family:inherit;font-size:12px;cursor:pointer;margin-top:4px;}
+#quick-check .qc-checkbtn{width:100%;background:var(--kraft,#C7A467);color:var(--navy,#1B2130);border:none;padding:13px;border-radius:4px;font-family:inherit;font-weight:bold;font-size:14px;cursor:pointer;margin-top:16px;}
+#quick-check .qc-stamp{display:inline-block;font-weight:bold;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border:2px solid currentColor;border-radius:3px;transform:rotate(-4deg);background:rgba(0,0,0,0.15);}
+#quick-check .qc-stamp.keep{color:var(--green,#3F7358);}
+#quick-check .qc-stamp.reprice{color:var(--amber,#C08A2E);}
+#quick-check .qc-stamp.kill{color:var(--red,#A9382F);}
+#quick-check .qc-stamp.wait{color:var(--paper-dim,#B9AF98);border-style:dashed;transform:none;opacity:.5;}
+#quick-check .qc-detail{font-size:10px;color:var(--paper-dim,#B9AF98);margin-top:2px;text-align:center;}
+#quick-check .qc-footnote{font-size:12px;color:var(--paper-dim,#B9AF98);text-align:center;line-height:1.5;margin-top:18px;}
+#quick-check .qc-footnote a{color:var(--kraft,#C7A467);}
+</style>
+<p class="qc-eyebrow">fbaleaks · quick check</p>
+<h2>Is this SKU worth keeping?</h2>
+<p class="qc-sub">Paste in a few numbers, get a real Keep / Reprice / Kill verdict. No CSV, no signup, nothing leaves your browser.</p>
+<div class="qc-panel">
+<div class="qc-labels"><div>Sale price ($)</div><div>Cost ($)</div><div>SKU (optional)</div><div class="qc-verdict-slot">Verdict</div></div>
+<div id="qc-rows"></div>
+<button class="qc-addrow" id="qcAddRowBtn" type="button">+ Add another SKU</button>
+<div class="qc-fee-row">Amazon fees estimate:<input type="number" id="qcFeePct" value="15" min="0" max="60"> %</div>
+<button class="qc-checkbtn" id="qcCheckBtn" type="button">Run Quick Check</button>
+</div>
+<p class="qc-footnote">Like what you see? The full audit runs your whole inventory CSV at once and drafts reimbursement claim rebuttals too.<br><a href="#pricing">See the full $97 one-time audit &rarr;</a></p>
+</section>
+<script>
+(function(){
+const rowsEl=document.getElementById('qc-rows');const MAX_ROWS=5;let rowCount=0;
+function addRow(){if(rowCount>=MAX_ROWS)return;rowCount++;const div=document.createElement('div');div.className='qc-row';div.innerHTML=`<input type="number" step="0.01" placeholder="24.99" class="qc-price"><input type="number" step="0.01" placeholder="9.50" class="qc-cost"><input type="text" placeholder="B0XXXXX" class="qc-sku"><div class="qc-verdict-slot"><span class="qc-stamp wait">—</span></div>`;rowsEl.appendChild(div);if(rowCount>=MAX_ROWS){document.getElementById('qcAddRowBtn').style.display='none';}}
+addRow();addRow();addRow();
+document.getElementById('qcAddRowBtn').addEventListener('click',addRow);
+document.getElementById('qcCheckBtn').addEventListener('click',()=>{
+const feePct=parseFloat(document.getElementById('qcFeePct').value)||0;
+const rows=rowsEl.querySelectorAll('.qc-row');
+rows.forEach(row=>{
+const price=parseFloat(row.querySelector('.qc-price').value);
+const cost=parseFloat(row.querySelector('.qc-cost').value);
+const slot=row.querySelector('.qc-verdict-slot');
+if(isNaN(price)||isNaN(cost)||price<=0){slot.innerHTML=`<span class="qc-stamp wait">—</span>`;return;}
+const fees=price*(feePct/100);const profit=price-cost-fees;const roi=cost>0?(profit/cost)*100:0;
+let cls,label;
+if(profit<=0){cls='kill';label='Kill';}else if(roi<20){cls='reprice';label='Reprice';}else{cls='keep';label='Keep';}
+slot.innerHTML=`<span class="qc-stamp ${cls}">${label}</span><div class="qc-detail">$${profit.toFixed(2)} · ${roi.toFixed(0)}% ROI</div>`;
+});
+});
+})();
+</script>
+
+  <!-- MODULE 3: ACCESS -->
+  <section class="panel price-card" id="pricing">
+    <h2 style="text-align:center;">03. Instant Access</h2>
+    <p class="desc" style="text-align:center;border-bottom:none;padding-bottom:0;">No subscription. One-time access to the full audit and recovery stack.</p>
+    <div class="price-tag">$97 <span class="unit">one-time</span></div>
+    <p class="price-note">Secure checkout, powered by Stripe.</p>
+    <a href="https://buy.stripe.com/8x28wOdKf0up6jqeaGe3e00" class="btn-access" target="_blank" rel="noopener">Secure your access</a>
+  </section>
+
+</main>
+
+<footer>
+  Client-side only — nothing you upload here is sent anywhere. &copy; 2026 fbaleaks.com
+</footer>
+
+<script>
+/* ---------- MODULE 1: TRIAGE ---------- */
+let parsedRows = [];
+let parsedHeaders = [];
+let lastResults = [];
+
+const SKU_HINTS = ['sku','seller-sku','seller sku','asin','item id','item'];
+const PRICE_HINTS = ['sale price','unit price','price','sales price','selling price'];
+const COST_HINTS = ['unit cost','cost price','cogs','cost'];
+const UNITS_HINTS = ['units sold','units ordered','units','quantity','qty'];
+const FEE_HINTS = ['amazon fees','referral fee','fba fee','fees','fee'];
+
+function normalize(s){ return (s || '').toString().trim().toLowerCase(); }
+
+function guessColumn(headers, hints){
+  for(const hint of hints){
+    const hit = headers.find(h => normalize(h).includes(hint));
+    if(hit) return hit;
+  }
+  return '';
+}
+
+function fillSelect(selectEl, headers, guess, optional){
+  selectEl.innerHTML = '';
+  const blank = document.createElement('option');
+  blank.value = '';
+  blank.textContent = optional ? '— none / not in file —' : '— select column —';
+  selectEl.appendChild(blank);
+  headers.forEach(h => {
+    const opt = document.createElement('option');
+    opt.value = h;
+    opt.textContent = h;
+    if(h === guess) opt.selected = true;
+    selectEl.appendChild(opt);
+  });
+}
+
+document.getElementById('csvFile').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  const errEl = document.getElementById('parseError');
+  errEl.classList.remove('show');
+  if(!file) return;
+
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results){
+      if(!results.meta.fields || results.meta.fields.length === 0){
+        errEl.classList.add('show');
+        return;
+      }
+      parsedRows = results.data;
+      parsedHeaders = results.meta.fields;
+
+      fillSelect(document.getElementById('colSku'), parsedHeaders, guessColumn(parsedHeaders, SKU_HINTS), false);
+      fillSelect(document.getElementById('colPrice'), parsedHeaders, guessColumn(parsedHeaders, PRICE_HINTS), false);
+      fillSelect(document.getElementById('colCost'), parsedHeaders, guessColumn(parsedHeaders, COST_HINTS), false);
+      fillSelect(document.getElementById('colUnits'), parsedHeaders, guessColumn(parsedHeaders, UNITS_HINTS), true);
+      fillSelect(document.getElementById('colFees'), parsedHeaders, guessColumn(parsedHeaders, FEE_HINTS), true);
+
+      document.getElementById('mappingBox').classList.add('show');
+      document.getElementById('resultsBlock').style.display = 'none';
+    },
+    error: function(){
+      errEl.classList.add('show');
+    }
+  });
+});
+
+document.getElementById('feeMode').addEventListener('change', function(){
+  const isColumn = this.value === 'column';
+  document.getElementById('feePctWrap').style.display = isColumn ? 'none' : 'block';
+  document.getElementById('feeColWrap').style.display = isColumn ? 'block' : 'none';
+});
+
+function parseMoney(v){
+  if(v === undefined || v === null) return NaN;
+  const cleaned = v.toString().replace(/[^0-9.\-]/g, '');
+  if(cleaned === '') return NaN;
+  return parseFloat(cleaned);
+}
+
+document.getElementById('runAuditBtn').addEventListener('click', function(){
+  const skuCol = document.getElementById('colSku').value;
+  const priceCol = document.getElementById('colPrice').value;
+  const costCol = document.getElementById('colCost').value;
+  const unitsCol = document.getElementById('colUnits').value;
+  const feeMode = document.getElementById('feeMode').value;
+  const feeCol = document.getElementById('colFees').value;
+  const feePct = parseFloat(document.getElementById('feePct').value) || 0;
+  const minRoi = parseFloat(document.getElementById('minRoi').value) || 0;
+  const minProfit = parseFloat(document.getElementById('minProfit').value) || 0;
+
+  const errEl = document.getElementById('parseError');
+  if(!skuCol || !priceCol || !costCol){
+    errEl.textContent = 'Map at least SKU, sale price, and cost columns before running the audit.';
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const results = parsedRows.map(row => {
+    const sku = row[skuCol] || '(blank)';
+    const price = parseMoney(row[priceCol]);
+    const cost = parseMoney(row[costCol]);
+    const units = unitsCol ? parseMoney(row[unitsCol]) : null;
+
+    if(!isFinite(price) || !isFinite(cost) || price < 0 || cost < 0){
+      return {sku, price, cost, fees:null, profit:null, roi:null, units, status:'incomplete'};
+    }
+
+    const fees = (feeMode === 'column' && feeCol) ? (parseMoney(row[feeCol]) || 0) : (price * (feePct/100));
+    const profit = price - cost - fees;
+    const roi = cost > 0 ? (profit/cost)*100 : null;
+
+    let status;
+    if(profit <= 0) status = 'kill';
+    else if((roi !== null && roi < minRoi) || profit < minProfit) status = 'reprice';
+    else status = 'keep';
+
+    return {sku, price, cost, fees, profit, roi, units, status};
+  });
+
+  lastResults = results;
+  renderResults(results);
+});
+
+function fmtMoney(v){ return isFinite(v) ? '$' + v.toFixed(2) : '—'; }
+function fmtPct(v){ return (v === null || !isFinite(v)) ? '—' : v.toFixed(0) + '%'; }
+
+function renderResults(results){
+  const counts = {keep:0, reprice:0, kill:0, incomplete:0};
+  results.forEach(r => counts[r.status]++);
+
+  document.getElementById('statKeep').textContent = counts.keep;
+  document.getElementById('statReprice').textContent = counts.reprice;
+  document.getElementById('statKill').textContent = counts.kill;
+  document.getElementById('statIncomplete').textContent = counts.incomplete;
+
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+  const labels = {keep:'Keep', reprice:'Reprice', kill:'Kill', incomplete:'Needs cost data'};
+
+  results.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + escapeHtml(r.sku) + '</td>' +
+      '<td>' + fmtMoney(r.price) + '</td>' +
+      '<td>' + fmtMoney(r.cost) + '</td>' +
+      '<td>' + fmtMoney(r.fees) + '</td>' +
+      '<td>' + fmtMoney(r.profit) + '</td>' +
+      '<td>' + fmtPct(r.roi) + '</td>' +
+      '<td><span class="chip ' + r.status + '">' + labels[r.status] + '</span></td>';
+    body.appendChild(tr);
+  });
+
+  document.getElementById('resultsBlock').style.display = 'block';
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('downloadBtn').addEventListener('click', function(){
+  if(!lastResults.length) return;
+  const rows = lastResults.map(r => ({
+    SKU: r.sku,
+    Price: isFinite(r.price) ? r.price.toFixed(2) : '',
+    Cost: isFinite(r.cost) ? r.cost.toFixed(2) : '',
+    Fees: isFinite(r.fees) ? r.fees.toFixed(2) : '',
+    Profit: isFinite(r.profit) ? r.profit.toFixed(2) : '',
+    'ROI %': r.roi !== null && isFinite(r.roi) ? r.roi.toFixed(1) : '',
+    Status: r.status
+  }));
+  const csv = Papa.unparse(rows);
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fbaleaks-audit-results.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+/* ---------- MODULE 2: REBUTTAL GENERATOR ---------- */
+const CLAIM_LABELS = {
+  lost_fc: "inventory lost inside an Amazon fulfillment center",
+  damaged_fc: "inventory damaged inside an Amazon fulfillment center",
+  lost_inbound: "an inbound shipment lost prior to receiving confirmation",
+  return_missing: "a customer return that was refunded but never restocked to sellable inventory",
+  destroyed: "inventory destroyed without seller-authorized removal",
+  fee_overcharge: "an FBA fee overcharge based on incorrect weight/dimension data"
+};
+
+const CLAIM_ARGUMENTS = {
+  lost_fc: "Our inventory ledger shows these units were received into an Amazon fulfillment center and have not been located, sold, or returned since. The Inventory Adjustment report for this SKU over the relevant period does not account for their disposition, which is consistent with loss inside the fulfillment network rather than any action on our end.",
+  damaged_fc: "The units in question were damaged while in Amazon's custody, after being received into the fulfillment center in sellable condition. This is reflected in the inventory reconciliation for this SKU, which shows a shift from sellable to unsellable/damaged status with no corresponding customer-caused event.",
+  lost_inbound: "Carrier tracking confirms delivery of this shipment to the designated Amazon fulfillment center, but the units were never confirmed as received in full. The discrepancy between carrier delivery confirmation and Amazon's receiving record points to a loss that occurred after Amazon took possession of the shipment.",
+  return_missing: "This unit was refunded to the customer as part of a standard return, but our inventory records show it was never restocked to sellable (or unsellable-but-accounted-for) inventory within the standard return window. That leaves the return unaccounted for in a way that is not attributable to us.",
+  destroyed: "We have no record of submitting a removal order authorizing disposal of this inventory. Under FBA policy, unauthorized destruction of seller inventory is reimbursable, and we're requesting that this be treated accordingly.",
+  fee_overcharge: "We independently measured and weighed this product and the figures differ from what's reflected in Amazon's product profile, which is what the applied FBA fees appear to be based on. We're requesting a correction to the product's dimensional/weight data and a refund of the resulting fee overcharge for the affected period."
+};
+
+const DENIAL_RESPONSES = {
+  no_discrepancy: "We understand the claim was denied on the basis that no discrepancy was found. We'd ask that this be re-checked against the specific report and date range referenced above — our own figures, pulled directly from Seller Central for this SKU, show a discrepancy that doesn't appear to be resolved on our end.",
+  insufficient_evidence: "We understand additional evidence was needed. We're attaching the supporting documentation listed below with this rebuttal and would appreciate a re-review of the claim with this evidence included.",
+  already_reimbursed: "We don't see a matching reimbursement for this SKU and date range in our own Reimbursements report. Could you confirm the reimbursement ID and date so we can cross-reference it? If there's a mismatch, we'd like this claim reopened.",
+  outside_window: "Based on the loss/discrepancy date noted above, this claim was filed within the standard eligibility window. We'd ask that the date on file be double-checked, as it may not reflect when the loss actually occurred.",
+  not_eligible: "We'd appreciate clarification on the specific policy basis for ineligibility here, so we can either address it directly or understand why this case falls outside standard reimbursement policy. Happy to provide any further documentation needed.",
+  other: "We're requesting reconsideration of this claim in light of the details and evidence outlined below."
+};
+
+function collectEvidence(){
+  const map = {
+    ev1: "Reimbursements report",
+    ev2: "Inventory Adjustment report",
+    ev3: "Carrier / shipment tracking",
+    ev4: "Photos of damage",
+    ev5: "Prior case log correspondence",
+    ev6: "Independent product weight/dimension check"
+  };
+  return Object.keys(map).filter(id => document.getElementById(id).checked).map(id => map[id]);
+}
+
+function generateLetter(){
+  const claimType = document.getElementById('claimType').value;
+  const denialReason = document.getElementById('denialReason').value;
+  const sku = document.getElementById('sku2').value.trim() || "[SKU/ASIN]";
+  const caseId = document.getElementById('caseId').value.trim();
+  const units = document.getElementById('units2').value || "[units]";
+  const amount = document.getElementById('amount2').value || "[amount]";
+  const lossDate = document.getElementById('lossDate').value || "[date]";
+  const context = document.getElementById('context').value.trim();
+  const evidence = collectEvidence();
+
+  let letter = "";
+  letter += "Subject: Reconsideration request — " + (caseId ? "Case " + caseId + " — " : "") + "SKU " + sku + "\n\n";
+  letter += "Hello,\n\n";
+  letter += "I'm writing to request reconsideration of a reimbursement claim for " + CLAIM_LABELS[claimType] + ", regarding SKU " + sku + (caseId ? " (Case ID " + caseId + ")" : "") + ".\n\n";
+  letter += "Summary of the claim:\n";
+  letter += "- Units affected: " + units + "\n";
+  letter += "- Amount claimed: $" + amount + "\n";
+  letter += "- Date of loss/discrepancy: " + lossDate + "\n\n";
+  letter += CLAIM_ARGUMENTS[claimType] + "\n\n";
+  letter += DENIAL_RESPONSES[denialReason] + "\n\n";
+
+  if(evidence.length){
+    letter += "Supporting documentation available:\n";
+    evidence.forEach(e => letter += "- " + e + "\n");
+    letter += "\n";
+  }
+  if(context) letter += context + "\n\n";
+
+  letter += "We'd appreciate a re-review of this claim in light of the above. Please let us know if any further detail is needed.\n\n";
+  letter += "Thank you for your time,\n[Your name]\n[Seller account / Merchant Token]";
+  return letter;
+}
+
+document.getElementById('genBtn').addEventListener('click', () => {
+  const out = document.getElementById('letterOut');
+  const stamp = document.getElementById('stamp');
+  const copyBtn = document.getElementById('copyBtn');
+
+  const text = generateLetter();
+  out.textContent = text;
+  out.classList.remove('empty');
+  copyBtn.disabled = false;
+
+  stamp.classList.remove('show');
+  void stamp.offsetWidth;
+  stamp.classList.add('show');
+});
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('letterOut').textContent;
+  const btn = document.getElementById('copyBtn');
+  try{
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied";
+    setTimeout(() => btn.textContent = "Copy to clipboard", 1500);
+  }catch(e){
+    btn.textContent = "Select text manually";
+    setTimeout(() => btn.textContent = "Copy to clipboard", 1500);
+  }
+});
+</script>
+
+</body>
+</html>
